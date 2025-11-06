@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Plagiarism Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 AI Plagiarism Detector</h1>
+    <p>Compare two texts and detect plagiarism using NLP and AI.</p>
+
+    <form id="plagiarismForm">
+      <div class="input-group">
+        <label>Source Text:</label>
+        <textarea name="text1" id="text1" placeholder="Enter original/source text here..."></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Suspect Text:</label>
+        <textarea name="text2" id="text2" placeholder="Enter text to check..."></textarea>
+      </div>
+
+      <button type="submit">🔍 Check Plagiarism</button>
+    </form>
+
+    <div id="result" class="hidden">
+      <h2>📊 Results</h2>
+      <p><strong>Status:</strong> <span id="plag-status"></span></p>
+      <p><strong>Confidence:</strong> <span id="confidence"></span></p>
+      <h3>Similarity Breakdown</h3>
+      <ul>
+        <li>TF-IDF Similarity: <span id="tfidf"></span></li>
+        <li>Char Jaccard Similarity: <span id="jaccard"></span></li>
+        <li>Transformer Similarity: <span id="transformer"></span></li>
+      </ul>
+      <p><strong>Interpretation:</strong> <span id="message"></span></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('plagiarismForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const response = await fetch('/check', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      resultDiv.classList.remove('hidden');
+      document.getElementById('plag-status').innerText =
+        data.is_plagiarized ? "✅ Plagiarism Detected" : "❌ No Plagiarism";
+      document.getElementById('confidence').innerText = data.confidence;
+      document.getElementById('tfidf').innerText = data.tfidf;
+      document.getElementById('jaccard').innerText = data.jaccard;
+      document.getElementById('transformer').innerText = data.transformer;
+      document.getElementById('message').innerText = data.message;
+    });
+  </script>
+</body>
+</html>
